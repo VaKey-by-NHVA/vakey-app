@@ -13,6 +13,10 @@ public class MistakeRecoveryTests
     [InlineData("TOOOL", "TOOL")]
     [InlineData("toool ", "tool ")]
     [InlineData("toool,", "tool,")]
+    [InlineData("barrce", "barce")]
+    [InlineData("caRrpet", "carpet")]
+    [InlineData("paRRT.", "paRT.")]
+    [InlineData("barrce\be", "barce")]
     public void UndoThenContinuePreservesDisplayedText(string keys, string expected)
     {
         foreach (bool spellCheck in new[] { false, true })
@@ -38,11 +42,17 @@ public class MistakeRecoveryTests
             Assert.Equal(expected, Typist.Type(keys, new EngineOptions { SpellCheck = spellCheck }));
     }
 
-    [Fact]
-    public void VniUndoThenContinueDoesNotRestoreCanceledKey()
+    [Theory]
+    [InlineData("to66l", "to6l")]
+    [InlineData("ba11ce", "ba1ce")]
+    [InlineData("ba22ce", "ba2ce")]
+    [InlineData("ba33ce", "ba3ce")]
+    [InlineData("ba44ce", "ba4ce")]
+    [InlineData("ba55ce", "ba5ce")]
+    public void VniUndoThenContinueDoesNotRestoreCanceledKey(string keys, string expected)
     {
         foreach (bool spellCheck in new[] { false, true })
-            Assert.Equal("to6l", Typist.Type("to66l", new EngineOptions { Method = InputMethodKind.Vni, SpellCheck = spellCheck }));
+            Assert.Equal(expected, Typist.Type(keys, new EngineOptions { Method = InputMethodKind.Vni, SpellCheck = spellCheck }));
     }
 
     [Fact]

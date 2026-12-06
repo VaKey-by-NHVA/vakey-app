@@ -8,7 +8,7 @@
     <RootNamespace>VaKey.Win</RootNamespace>
     <AssemblyName>VaKey</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Assets\vakey.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\vakey-icon.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationVisualStyles>true</ApplicationVisualStyles>
     <ApplicationDefaultFont>Segoe UI, 9pt</ApplicationDefaultFont>
@@ -31,7 +31,7 @@
 
   <ItemGroup>
     <None Include="profiles.default.json" CopyToOutputDirectory="PreserveNewest" />
-    <EmbeddedResource Include="Assets\vakey.ico" LogicalName="VaKey.ico" />
+    <EmbeddedResource Include="Assets\vakey-*.ico" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

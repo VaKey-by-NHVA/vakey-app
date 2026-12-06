@@ -11,8 +11,8 @@ namespace VaKey.Win.UI;
 /// </summary>
 internal sealed class ControlPanelForm : Form
 {
-    private static readonly Color VColor = TrayIcons.VietnameseColor;
-    private static readonly Color EColor = TrayIcons.EnglishColor;
+    private static readonly Color VColor = Color.FromArgb(0x15, 0x65, 0xC0);
+    private static readonly Color EColor = Color.FromArgb(0xC6, 0x28, 0x28);
 
     private readonly IAppController _app;
     private bool _loading;

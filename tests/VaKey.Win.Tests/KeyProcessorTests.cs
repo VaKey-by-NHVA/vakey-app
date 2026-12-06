@@ -92,6 +92,51 @@ internal sealed class Harness
 
 public class KeyProcessorTests
 {
+    [Theory]
+    [InlineData("answer", "answer")]
+    [InlineData("ansswer", "answer")]
+    [InlineData("ANSSWERS", "ANSWERS")]
+    [InlineData("ansswe\ber", "answer")]
+    [InlineData("thesse", "these")]
+    [InlineData("thosse", "those")]
+    [InlineData("THESSE THOSSE", "THESE THOSE")]
+    [InlineData("thosse\be", "those")]
+    [InlineData("tesst", "test")]
+    [InlineData("tassk", "task")]
+    [InlineData("TESSTING TASSKS", "TESTING TASKS")]
+    [InlineData("tesst\bt tassk\bk", "test task")]
+    [InlineData("task", "task")]
+    [InlineData("test", "tét")]
+    [InlineData("passkey", "passkey")]
+    [InlineData("bosses", "bosses")]
+    [InlineData("asset", "asset")]
+    [InlineData("password", "password")]
+    public void TelexRestoresEnglishTextAfterTone(string keys, string expected)
+    {
+        var h = new Harness();
+        h.Type(keys);
+        Assert.Equal(expected, h.Editor.Text.ToString());
+    }
+
+    [Theory]
+    [InlineData("barce")]
+    [InlineData("barrce")]
+    public void BarceRestoresOneLiteralRAfterTelexTone(string keys)
+    {
+        var h = new Harness();
+        h.Type("bar");
+        Assert.Equal("bả", h.Editor.Text.ToString());
+        if (keys == "barrce")
+        {
+            h.Type("r");
+            Assert.Equal("bar", h.Editor.Text.ToString());
+        }
+        h.Type("c");
+        Assert.Equal("barc", h.Editor.Text.ToString());
+        h.Type("e");
+        Assert.Equal("barce", h.Editor.Text.ToString());
+    }
+
     [Fact]
     public void TypesVietnameseThroughHook()
     {

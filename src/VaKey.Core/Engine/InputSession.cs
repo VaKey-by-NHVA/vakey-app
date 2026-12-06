@@ -89,7 +89,11 @@ public sealed class InputSession
                 && !(_raw.Length >= 2 && char.ToLowerInvariant(_raw[^1]) == char.ToLowerInvariant(_raw[^2])))
             {
                 _afterUndo = false;
-                if (!RenderEquals(_raw)) RevertToRaw();
+                if (IsEscapedTelexToneBefore(key))
+                {
+                    RevertToRaw(skipIndex: _raw.Length - 3);
+                }
+                else if (!RenderEquals(_raw)) RevertToRaw();
             }
         }
         else
@@ -372,17 +376,38 @@ public sealed class InputSession
         AppendLiteral(key);
         // The earlier matching key applied the transform that has just been undone.
         // Do not resurrect it if a later invalid syllable restores the raw input.
-        // Tone keys are also ordinary consonants (as in "password"), so keep
-        // their existing raw-key recovery behavior.
-        for (int i = _raw.Length - 2; _method.GetAction(key).Kind != KeyActionKind.Tone && i >= 0; i--)
+        // Telex tone keys can be doubled consonants in English (as in "password").
+        if (_options.Method != InputMethodKind.Telex || _method.GetAction(key).Kind != KeyActionKind.Tone)
         {
-            if (char.ToLowerInvariant(_raw[i]) != char.ToLowerInvariant(key)) continue;
-            _raw.Remove(i, 1);
-            break;
+            for (int i = _raw.Length - 2; i >= 0; i--)
+            {
+                if (char.ToLowerInvariant(_raw[i]) != char.ToLowerInvariant(key)) continue;
+                _raw.Remove(i, 1);
+                break;
+            }
         }
         _disabled = true;
         _afterUndo = true;
         return Outcome.Undone;
+    }
+
+    private bool IsEscapedTelexToneBefore(char nextKey)
+    {
+        if (_options.Method != InputMethodKind.Telex || _raw.Length < 3) return false;
+        char toneKey = char.ToLowerInvariant(_raw[^2]);
+        if (char.ToLowerInvariant(_raw[^3]) != toneKey) return false;
+
+        return (toneKey, char.ToLowerInvariant(nextKey)) switch
+        {
+            ('r', 'c' or 'p' or 't') => true,
+            // "anssw" continues "ans" after undoing "án". Keep both s's in "passw".
+            ('s', 'w') => _raw.Length >= 4 && char.ToLowerInvariant(_raw[^4]) == 'n',
+            ('s', 'e') => _rendered.Equals("thes", StringComparison.OrdinalIgnoreCase)
+                       || _rendered.Equals("thos", StringComparison.OrdinalIgnoreCase),
+            ('s', 't') => _rendered.Equals("tes", StringComparison.OrdinalIgnoreCase),
+            ('s', 'k') => _rendered.Equals("tas", StringComparison.OrdinalIgnoreCase),
+            _ => false,
+        };
     }
 
     private static int FindUoPair(ReadOnlySpan<VChar> w, SyllableParts p)
@@ -408,10 +433,13 @@ public sealed class InputSession
 
     private void AppendLiteral(char key) => _buf.Add(VChar.FromKey(key));
 
-    private void RevertToRaw()
+    private void RevertToRaw(int skipIndex = -1)
     {
         _buf.Clear();
-        for (int i = 0; i < _raw.Length; i++) _buf.Add(VChar.FromKey(_raw[i]));
+        for (int i = 0; i < _raw.Length; i++)
+        {
+            if (i != skipIndex) _buf.Add(VChar.FromKey(_raw[i]));
+        }
         _tone = Tone.None;
         _disabled = true;
         _afterUndo = false;

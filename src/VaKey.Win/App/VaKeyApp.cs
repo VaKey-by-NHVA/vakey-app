@@ -56,9 +56,9 @@ internal sealed class VaKeyApp : ApplicationContext, IAppController
 
         _profiles = LoadProfiles();
 
-        _appIcon = LoadAppIcon();
-        _iconV = TrayIcons.Create("V", TrayIcons.VietnameseColor);
-        _iconE = TrayIcons.Create("E", TrayIcons.EnglishColor);
+        _appIcon = LoadIcon("vakey-icon.ico", SystemInformation.IconSize);
+        _iconV = LoadIcon("vakey-vie.ico", SystemInformation.SmallIconSize);
+        _iconE = LoadIcon("vakey-eng.ico", SystemInformation.SmallIconSize);
 
         _tray = new NotifyIcon
         {
@@ -385,10 +385,11 @@ internal sealed class VaKeyApp : ApplicationContext, IAppController
     private ProfileSet LoadProfiles() =>
         ProfileSet.Load(_store.ProfilesPath, Path.Combine(AppContext.BaseDirectory, "profiles.default.json"));
 
-    private static Icon LoadAppIcon()
+    private static Icon LoadIcon(string resourceName, Size size)
     {
-        using var stream = typeof(VaKeyApp).Assembly.GetManifestResourceStream("VaKey.ico");
-        return stream is null ? SystemIcons.Application : new Icon(stream);
+        using var stream = typeof(VaKeyApp).Assembly.GetManifestResourceStream(resourceName)
+            ?? throw new InvalidOperationException($"Missing icon resource {resourceName}");
+        return new Icon(stream, size);
     }
 
     // ------------------------------------------------------------------ misc

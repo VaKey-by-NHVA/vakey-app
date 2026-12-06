@@ -36,6 +36,9 @@ Gõ lại phím biến đổi khi biến đổi đó đã có sẵn → bỏ bi�
 
 Nếu sau khi hoàn tác người dùng **gõ tiếp** và từ không còn là tiếng Việt, trả lại đúng chuỗi phím:
 `password` → `password` (không phải `pasword`), `array` → `array`.
+Khi gõ `rr` để bỏ dấu hỏi rồi gõ tiếp `c`, `p` hoặc `t`, giữ một chữ `r`: `barrce` → `barce`.
+Khi gõ `an`, rồi `ss` để đặt và bỏ dấu sắc, gõ tiếp `wer` sẽ cho `answer`.
+Gõ `tesst` → `test`, `tassk` → `task`. Gõ `test` với một phím `s` vẫn cho `tét`.
 
 ## 3. VNI
 
